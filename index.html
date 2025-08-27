@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>다정죽집 활동</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2104@1.0/KCC-Ganpan-Bold.woff2');
+  @import url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2104@1.0/One-Mobile-Regular.woff2');
+
+  body {
+    font-family: 'One Mobile', sans-serif;
+    background-color: #fff9e6;
+    margin: 0; padding: 0;
+    font-size: 20px;
+  }
+  h1, h2 {
+    font-family: 'KCC-Ganpan-Bold', sans-serif;
+    color: #e6b800;
+    text-align: center;
+  }
+  .step {
+    display: none;
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 30px;
+    border: 2px dashed #e6b800;
+    border-radius: 15px;
+    background-color: #fffef0;
+  }
+  button {
+    background-color: #ffe066;
+    border: none;
+    padding: 15px 25px;
+    margin: 10px 5px 0 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 22px;
+  }
+  button:hover { background-color: #ffd633; }
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 30px;
+    margin: 10px;
+    border: 2px solid #e6b800;
+    border-radius: 15px;
+    background-color: #fff;
+    cursor: grab;
+    font-size: 20px;
+    text-align: center;
+  }
+  .answer-slot {
+    display: inline-block;
+    width: 280px;
+    height: 120px;
+    margin: 10px;
+    border: 2px dashed #e6b800;
+    vertical-align: top;
+    border-radius: 15px;
+    font-size: 20px;
+    text-align: center;
+    line-height: normal;
+    background-color: #fffef0;
+  }
+  input[type="text"] {
+    width: 95%;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 2px solid #e6b800;
+    font-size: 20px;
+  }
+  .message {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #e67300;
+    font-size: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>다정죽집 활동</h1>
+
+<!-- 활동 소개 -->
+<div id="intro" class="step" style="display:block;">
+  <h2>활동 소개</h2>
+  <p>4학년 &gt; 국어-가 &gt; 1. 비교하며 읽어요 &gt; 1. 현실 세계와 비교하며 작품 감상하기</p>
+  <p>'다정한 죽집' 이야기의 세계와 현실 세계를 비교하며 이야기 감상하기(국어 44~61쪽)</p>
+  <button onclick="nextStep(1)">활동 시작</button>
+</div>
+
+<!-- Step1 -->
+<div id="step1" class="step">
+  <h2>활동1: 사건 카드 순서 맞추기</h2>
+  <p>카드를 아래 정답칸으로 끌어 옮겨 순서를 맞춰보세요!</p>
+  <div id="cards-container"></div>
+  <button onclick="shuffleCards()">카드 초기화 🔄</button>
+
+  <div>
+    <div class="answer-slot" id="slot1"></div>
+    <div class="answer-slot" id="slot2"></div>
+    <div class="answer-slot" id="slot3"></div>
+    <div class="answer-slot" id="slot4"></div>
+    <div class="answer-slot" id="slot5"></div>
+    <div class="answer-slot" id="slot6"></div>
+    <div class="answer-slot" id="slot7"></div>
+  </div>
+
+  <button onclick="checkStep1()">정답 확인</button>
+  <div id="step1-msg" class="message"></div>
+  <button onclick="prevStep(0)">이전</button>
+  <button onclick="nextStep1()">다음</button>
+</div>
+
+<!-- Step2 -->
+<div id="step2" class="step">
+  <h2>활동2: 인물별 인터뷰 카드</h2>
+  <p>카드를 클릭하면 랜덤 질문이 나타납니다.</p>
+  <button onclick="showQuestion('할머니')">할머니 👵 인터뷰</button>
+  <button onclick="showQuestion('조리도구')">조리도구 🍴 인터뷰</button>
+  <button onclick="showQuestion('다정이')">다정이 🧒 인터뷰</button>
+  <div id="question-box" class="message"></div>
+  <button onclick="prevStep(1)">이전</button>
+  <button onclick="nextStep(3)">다음</button>
+</div>
+
+<!-- Step3 -->
+<div id="step3" class="step">
+  <h2>활동3: 생활 속 다정 규칙 만들기</h2>
+  <p>“한 번은 정 없다며 두 번 담아주는 다정죽집처럼,<br>
+     일상에서 가족이나 친구, 다른 사람을 위해 실천할 수 있는 다정한 행동에는 무엇이 있을까요?”</p>
+
+  <input type="text" id="kind-action" placeholder="다정한 행동을 작성해보세요">
+  <button onclick="submitAction()">제출</button>
+  <div id="point-box" class="message">현재 포인트: 0 / 5</div>
+  <div id="step3-msg" class="message"></div>
+  <div id="all-actions" class="message"></div>
+  <button onclick="prevStep(2)">이전</button>
+</div>
+
+<script>
+let currentStep = 0;
+
+// 화면 전환
+function nextStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.style.display='none');
+  currentStep = n;
+  if(n === 0){
+    document.getElementById('intro').style.display='block';
+  } else {
+    document.getElementById('step'+n).style.display='block';
+    if(n === 1) shuffleCards();
+  }
+}
+function prevStep(n){ nextStep(n); }
+
+// Step1 카드 데이터
+const cardData = [
+  {id:'card1', text:'할머니 혼자 죽집 운영'},
+  {id:'card2', text:'죽집이 곧 문을 위기'},
+  {id:'card3', text:'조리도구가 말을 할 수 있게 됨'},
+  {id:'card4', text:'고양이가 빵과 레시피를 가져옴'},
+  {id:'card5', text:'조리도구들이 새벽에 단팥빵을 만듦'},
+  {id:'card6', text:'할머니가 가게를 계속할 수 있게 됨'},
+  {id:'card7', text:'알고보니 옛날 단골 소녀가 은혜를 갚음'}
+];
+
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+  return array;
+}
+
+const cardsContainer = document.getElementById('cards-container');
+const slots = document.querySelectorAll('.answer-slot');
+
+function createCards(){
+  cardsContainer.innerHTML = '';
+  const shuffled = shuffle([...cardData]);
+  shuffled.forEach(c=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.id=c.id;
+    div.draggable=true;
+    div.innerText=c.text;
+    cardsContainer.appendChild(div);
+  });
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('dragstart', e=> e.dataTransfer.setData('text', card.id));
+  });
+  slots.forEach(s=>s.innerHTML='');
+  attempts=0;
+  document.getElementById('step1-msg').innerText='';
+}
+
+function shuffleCards(){ createCards(); }
+
+slots.forEach(slot=>{
+  slot.addEventListener('dragover', e=>e.preventDefault());
+  slot.addEventListener('drop', e=>{
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text');
+    const dragged = document.getElementById(id);
+    if(slot.children.length===0) slot.appendChild(dragged);
+  });
+});
+
+let attempts = 0;
+
+function checkStep1(){
+  const answer = ['card1','card2','card3','card4','card5','card6','card7'];
+  let correct = 0;
+  slots.forEach((slot,i)=>{
+    if(slot.children[0] && slot.children[0].id === answer[i]) correct++;
+  });
+  document.getElementById('step1-msg').innerText=`정답 맞춘 개수: ${correct}/7`;
+}
+
+function nextStep1(){
+  const answerText = [
+    '1. 할머니 혼자 죽집 운영',
+    '2. 죽집이 곧 문을 위기',
+    '3. 조리도구가 말을 할 수 있게 됨',
+    '4. 고양이가 빵과 레시피를 가져옴',
+    '5. 조리도구들이 새벽에 단팥빵을 만듦',
+    '6. 할머니가 가게를 계속할 수 있게 됨',
+    '7. 알고보니 옛날 단골 소녀가 은혜를 갚음'
+  ];
+  alert('정답 순서:\n' + answerText.join('\n'));
+  nextStep(2);
+}
+
+// Step2 질문
+const questions={
+  '할머니':['오늘 하루 어땠나요?','죽집 운영하며 가장 힘든 점은?','손님이 가장 좋아하는 메뉴는?'],
+  '조리도구':['왜 새벽에 빵을 만들었나요?','사람들에게 전하고 싶은 말은?','조리 과정이 즐거웠나요?'],
+  '다정이':['죽집에서 가장 기억에 남는 일은?','친구에게 해주고 싶은 말은?','즐거웠던 순간은?']
+};
+
+function showQuestion(name){
+  const q=questions[name][Math.floor(Math.random()*questions[name].length)];
+  document.getElementById('question-box').innerText=q;
+}
+
+// Step3
+let points =0;
+const goal =5;
+const allActions=[];
+
+function submitAction(){
+  const input=document.getElementById('kind-action');
+  const action=input.value.trim();
+  if(!action) return;
+  points++;
+  allActions.push(action);
+  document.getElementById('point-box').innerText=`현재 포인트: ${points} / ${goal}`;
+  input.value='';
+
+  let msg='';
+  if(points>=goal){
+    msg='🎉 일상 속 다정함을 실천해 보아요! 😊';
+  } 
+  document.getElementById('step3-msg').innerText=msg;
+
+  const list=allActions.map((a,i)=>`${i+1}. ${a}`).join('<br>');
+  document.getElementById('all-actions').innerHTML=`<h3>우리가 실천할 수 있는 다정한 행동들 📜</h3>${list}`;
+}
+</script>
+
+</body>
+</html>
